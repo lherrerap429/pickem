@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick'em ATS standings</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1310);--ink:light-dark(#0e1a13,#ecf2ee);--mut:light-dark(#56665d,#9aaba1);--line:light-dark(#d9e1dc,#26352d);--pan:light-dark(#f1f5f2,#131d18);--turf:light-dark(#0b5d3b,#0a3d27);--acc:#ff5a1f;--w:light-dark(#08703a,#63d697);--wb:light-dark(#d6f1e1,#123b26);--l:light-dark(#b3261e,#ff8d7e);--lb:light-dark(#fde2dc,#3e1914);--pb:light-dark(#e7ece9,#25302b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.5vw,50px)}
+h2{font-size:30px;margin-bottom:14px}
+p{margin:0}
+.band{padding-block:clamp(22px,4vw,44px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--pan)}
+.scroll{overflow-x:auto}
+header{background-color:var(--turf);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgb(255 255 255/.07) calc(10% - 2px) 10%)}
+.hd{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1fr);gap:20px 40px;align-items:center}
+.kick,.st{font-size:16px;opacity:.85}
+.st{margin-top:8px}
+.nav{display:flex;align-items:center;gap:10px}
+.nav button{min-height:44px;width:48px;border-radius:8px;font:inherit;font-size:24px;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.35);color:#fff;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.nav .big{font-size:clamp(38px,6vw,60px)}
+.wk{text-align:center;min-width:160px}
+.wk p{font-size:15px;opacity:.85}
+.lead{border-left:1px solid rgb(255 255 255/.3);padding-left:24px}
+.lead small{display:block;font-size:15px;opacity:.85}
+.lead .big{font-size:clamp(28px,4vw,42px)}
+.lead span{font-weight:600}
+#banner{background:var(--acc);color:#1a0800;padding-block:14px;font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:32px 40px}
+table{border-collapse:collapse}
+.grid th,.grid td{padding:3px;text-align:center;border-bottom:1px solid var(--line)}
+.grid thead th{font-weight:600;font-size:14px;line-height:1.2;vertical-align:bottom;padding:6px 4px;min-width:62px}
+.grid thead th b{display:block;margin-bottom:3px}
+.grid thead small{display:block;color:var(--mut);font-size:13px}
+.grid thead .sc{color:var(--ink);font-weight:700}
+.grid thead .tbg{color:var(--acc)}
+.grid th[scope=row],.grid thead th:first-child{position:sticky;left:0;background:var(--bg);text-align:left;font-weight:600;padding-right:12px;white-space:nowrap;z-index:1}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline:10px}
+.rec{font-weight:700}
+.pk{display:grid;place-items:center;min-width:56px;min-height:38px;border-radius:6px;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700;color:var(--mut);border:1px dashed var(--line)}
+.pk.on{border-style:solid;color:var(--ink);background:var(--pan)}
+.pk.w{background:var(--wb);color:var(--w);border-color:transparent}
+.pk.l{background:var(--lb);color:var(--l);border-color:transparent;text-decoration:line-through}
+.pk.p{background:var(--pb);color:var(--ink);border-color:transparent}
+.tmb{display:inline-grid;place-items:center;min-width:44px;height:28px;padding:0 6px 3px;border-radius:6px;background:var(--c1);color:var(--tx);box-shadow:inset 0 -4px 0 var(--c2);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;line-height:1}
+.legend{font-size:14px;margin-top:10px;color:var(--mut)}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.rank .rk{grid-row:span 3;font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;color:var(--mut)}
+.rank .nm{font-weight:600;font-size:18px}
+.rank .rec{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.rank .bar{grid-column:2/4;height:8px;background:var(--pb);border-radius:4px;overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--turf)}
+.rank small{grid-column:2/4;color:var(--mut);font-size:14px}
+.rank li.win .rk,.rank li.win .rec{color:var(--acc)}
+.rank li.win .bar i{background:var(--acc)}
+.empty{color:var(--mut);list-style:none;padding:8px 0}
+.tbl{font-size:15px;color:var(--mut);margin-bottom:6px}
+#season{columns:2 360px;column-gap:48px}
+#season li{break-inside:avoid}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.hd{grid-template-columns:minmax(0,1fr) auto}.lead{grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid rgb(255 255 255/.3);padding-top:14px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.hd{grid-template-columns:minmax(0,1fr)}.wk{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hd">
+  <div><p class="kick" id="ssnl">Against the spread</p><h1>NFL pick'em ATS</h1><p class="st" id="upd">Loading…</p></div>
+  <div class="nav"><button id="prev" aria-label="Previous week">‹</button><div class="wk"><div class="big" id="wkname">Week</div><p id="wkmeta"></p></div><button id="next" aria-label="Next week">›</button></div>
+  <div class="lead" id="lead"></div>
+ </div>
+</header>
+<div id="banner" class="band" hidden></div>
+<main>
+<section class="band">
+ <div class="wrap two">
+  <div><h2>The board</h2><div class="scroll" id="grid"></div><p class="legend">Green covered, red didn't, grey pushed. Updates every 20 minutes on game days.</p></div>
+  <aside><h2>This week</h2><p class="tbl" id="tbl"></p><ol class="rank" id="wstand"></ol></aside>
+ </div>
+</section>
+<section class="band alt">
+ <div class="wrap"><h2 id="sznh">Season standings</h2><ol class="rank" id="season"></ol></div>
+</section>
+</main>
+<footer class="band"><div class="wrap">View-only copy of the pool's scoreboard. Picks and lines are entered by the commissioner.</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>{const n=Number(x);return x!=null&&x!==''&&Number.isFinite(n)?n:null};
+const TC={ARI:['#97233F','#FFB612'],ATL:['#A71930','#000'],BAL:['#241773','#9E7C0C'],BUF:['#00338D','#C60C30'],CAR:['#0085CA','#101820'],CHI:['#0B162A','#C83803'],CIN:['#FB4F14','#000'],CLE:['#311D00','#FF3C00'],DAL:['#003594','#869397'],DEN:['#FB4F14','#002244'],DET:['#0076B6','#B0B7BC'],GB:['#203731','#FFB612'],HOU:['#03202F','#A71930'],IND:['#002C5F','#A2AAAD'],JAX:['#006778','#D7A22A'],KC:['#E31837','#FFB81C'],LAC:['#0080C6','#FFC20E'],LAR:['#003594','#FFA300'],LV:['#000','#A5ACAF'],MIA:['#008E97','#FC4C02'],MIN:['#4F2683','#FFC62F'],NE:['#002244','#C60C30'],NO:['#D3BC8D','#101820','#101820'],NYG:['#0B2265','#A71930'],NYJ:['#125740','#fff'],PHI:['#004C54','#A5ACAF'],PIT:['#FFB612','#101820','#101820'],SEA:['#002244','#69BE28'],SF:['#AA0000','#B3995D'],TB:['#D50A0A','#34302B'],TEN:['#0C2340','#4B92DB'],WAS:['#5A1414','#FFB612']};
+const badge=t=>{const c=TC[t];return c?`<span class="tmb" style="--c1:${c[0]};--c2:${c[1]};--tx:${c[2]||'#fff'}">${t}</span>`:esc(t||'?')};
+const wkName=n=>n<=18?'Week '+n:(['Wild Card','Divisional','Conference','Super Bowl'][n-19]||'Week '+n);
+const final=g=>num(g.as)!=null&&num(g.hs)!=null;
+function cover(g){if(!final(g))return null;const d=g.hs+(g.sp||0)-g.as;return d>0?'h':d<0?'a':'p'}
+function grade(pk,g){const c=cover(g);if(!pk||!c)return null;return c==='p'?'p':pk===c?'w':'l'}
+const fav=g=>{const s=g.sp||0;return s<0?`${g.h} ${s}`:s>0?`${g.a} -${s}`:'PK'};
+const rec=r=>`${r.W}–${r.L}${r.P?'–'+r.P:''}`;
+const pct=x=>x.W+x.L?x.W/(x.W+x.L):0;
+const pf=v=>v.toFixed(3).replace(/^0/,'');
+let D={league:{players:[],current:1,season:0},weeks:[]},view=1;
+const players=()=>D.league.players||[];
+const getWeek=n=>D.weeks.find(w=>w.n===n&&w.s===D.league.season)||{n,games:[],picks:{},tb:null};
+function stand(w){
+ const G=w.games||[],tg=G.find(g=>g.id===w.tb)||G[G.length-1]||null,act=tg&&final(tg)?tg.as+tg.hs:null;
+ const rows=players().map(p=>{const pk=w.picks?.[p.id]||{},gp=pk.g||{};let W=0,L=0,P=0,n=0;
+  for(const g of G){if(gp[g.id])n++;const r=grade(gp[g.id],g);if(r==='w')W++;else if(r==='l')L++;else if(r==='p')P++}
+  const tb=num(pk.tb);return{p,W,L,P,n,tb,off:act!=null&&tb!=null?Math.abs(tb-act):null}});
+ rows.sort((a,b)=>b.W-a.W||(a.off??1e9)-(b.off??1e9)||a.L-b.L||a.p.name.localeCompare(b.p.name));
+ const done=G.length>0&&G.every(final),t=rows[0];
+ return{rows,done,winners:done&&t&&t.n?rows.filter(r=>r.n&&r.W===t.W&&r.off===t.off):[],tg,act,graded:G.filter(cover).length};
+}
+function seasonRows(){
+ const m=new Map(players().map(p=>[p.id,{p,W:0,L:0,P:0,wk:0}]));
+ for(const w of D.weeks){if(w.s!==D.league.season||!w.games?.length)continue;const st=stand(w);
+  for(const r of st.rows){const x=m.get(r.p.id);x.W+=r.W;x.L+=r.L;x.P+=r.P}for(const r of st.winners)m.get(r.p.id).wk++}
+ return[...m.values()].sort((a,b)=>b.W-a.W||pct(b)-pct(a)||b.wk-a.wk||a.p.name.localeCompare(b.p.name));
+}
+function render(){
+ const w=getWeek(view),st=stand(w),G=w.games||[],P=players();
+ $('wkname').textContent=wkName(view);
+ $('wkmeta').textContent=G.length?`${G.filter(final).length} of ${G.length} games final`:'No games yet';
+ $('ssnl').textContent=`${D.league.season} season · against the spread`;
+ $('sznh').textContent=`${D.league.season} season standings`;
+ $('prev').disabled=view<=1;$('next').disabled=view>=22;
+ $('lead').innerHTML=!P.length||!G.length?'<small>This week</small><div class="big">No board yet</div>'
+  :st.done?`<small>${wkName(view)} ${st.winners.length>1?'winners':'winner'}</small><div class="big">${st.winners.map(r=>esc(r.p.name)).join(' & ')||'—'}</div><span>${st.winners[0]?rec(st.winners[0]):''}</span>`
+  :st.graded?`<small>Leading ${wkName(view)}</small><div class="big">${esc(st.rows[0].p.name)}</div><span>${rec(st.rows[0])} with ${G.length-st.graded} to play</span>`
+  :`<small>${wkName(view)}</small><div class="big">${P.length} players</div><span>No games final yet</span>`;
+ const bn=$('banner');
+ if(st.done&&st.winners.length){const r=st.winners[0];bn.innerHTML=`<div class="wrap"><b>${wkName(view)} is final.</b> ${st.winners.length>1?'Winners':'Winner'}: ${st.winners.map(x=>esc(x.p.name)).join(' & ')} (${rec(r)}${r.off!=null?`, tiebreaker off by ${r.off}`:''}).</div>`;bn.hidden=false}else bn.hidden=true;
+ if(!P.length||!G.length)$('grid').innerHTML='<p class="empty">No games posted for this week yet.</p>';
+ else{const R=new Map(st.rows.map(r=>[r.p.id,r]));
+  $('grid').innerHTML=`<table class="grid"><thead><tr><th scope="col">Player</th>${G.map(g=>`<th scope="col"><b>${badge(g.a)}</b><b>${badge(g.h)}</b><small>${esc(fav(g))}</small>${final(g)?`<small class="sc">${g.as}–${g.hs}</small>`:''}${g===st.tg?'<small class="tbg">TB</small>':''}</th>`).join('')}<th scope="col">TB</th><th scope="col">W–L–P</th></tr></thead><tbody>${P.map(p=>{const gp=w.picks?.[p.id]?.g||{},r=R.get(p.id);
+   return `<tr><th scope="row">${esc(p.name)}</th>${G.map(g=>{const s=gp[g.id],gr=grade(s,g);return `<td><span class="pk ${gr||(s?'on':'')}">${s?esc(s==='a'?g.a:g.h):'–'}</span></td>`}).join('')}<td class="num">${r.tb??'–'}</td><td class="num rec">${rec(r)}</td></tr>`}).join('')}</tbody></table>`}
+ $('tbl').textContent=st.tg&&P.length?`Tiebreaker: total points, ${st.tg.a} @ ${st.tg.h}${st.act!=null?` — actual ${st.act}`:''}`:'';
+ $('wstand').innerHTML=P.length&&G.length?st.rows.map((r,i)=>`<li class="${st.winners.includes(r)?'win':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.p.name)}</span><span class="rec">${rec(r)}</span><span class="bar"><i style="width:${st.graded?r.W/st.graded*100:0}%"></i></span><small>${r.tb!=null?`Tiebreaker ${r.tb}${r.off!=null?`, off by ${r.off}`:''}`:'No tiebreaker'}</small></li>`).join(''):'<li class="empty">Standings show here once games are posted.</li>';
+ const S=seasonRows(),mx=Math.max(1,...S.map(r=>r.W));
+ $('season').innerHTML=S.some(r=>r.W+r.L+r.P)?S.map((r,i)=>`<li class="${i===0?'win':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.p.name)}</span><span class="rec">${rec(r)}</span><span class="bar"><i style="width:${r.W/mx*100}%"></i></span><small>${pf(pct(r))} · ${r.wk} weekly win${r.wk===1?'':'s'}</small></li>`).join(''):'<li class="empty">Season standings fill in as final scores come in.</li>';
+}
+$('prev').onclick=()=>{view=Math.max(1,view-1);render()};
+$('next').onclick=()=>{view=Math.min(22,view+1);render()};
+let first=true;
+async function load(){
+ try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+  D={league:{players:(d.league?.players||[]).map(p=>({id:String(p.id),name:String(p.name)})),current:num(d.league?.current)||1,season:num(d.league?.season)||0},
+   weeks:(d.weeks||[]).map(w=>({s:num(w.s),n:num(w.n),tb:w.tb==null?null:String(w.tb),picks:w.picks||{},games:(w.games||[]).map(g=>({id:String(g.id),a:String(g.a||''),h:String(g.h||''),sp:num(g.sp)||0,as:num(g.as),hs:num(g.hs)}))}))};
+  if(first){view=D.league.current;first=false}
+  $('upd').textContent=d.updated?'Updated '+new Date(d.updated).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):'';
+  render();
+ }catch{$('upd').textContent='Couldn’t load the latest standings. Pull to refresh.'}
+}
+load();setInterval(load,5*60*1000);
+}
+</script>
+</body>
+</html>
